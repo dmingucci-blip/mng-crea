@@ -86,7 +86,7 @@ header .markbox{width:66px;padding:0}
 </form>
 <div class="count"><div><b id="nCount">0</b><span class="mono">NOT ITALIAN listed</span></div><span class="small">sample</span></div>
 <div class="rail" id="demoChips"></div>
-<p class="small" style="margin-top:14px">Demo with sample products and brands. <a href="/progetti/not-italian.html" style="color:inherit">About the project</a> · <a href="https://claude.ai/artifact/VRGpizDZPY5FD7BaKgk3bm" target="_blank" rel="noopener" style="color:inherit">Full prototype ↗</a></p>
+<p class="small" style="margin-top:14px">Sample products and brands are examples. <a href="/progetti/not-italian.html" style="color:inherit">About the project</a></p>
 </section>
 
 <section id="loading" hidden>
@@ -282,10 +282,7 @@ function renderResult(v,o){
  $("resProof").hidden=!o.prova;$("resQ").textContent=o.prova||"";
  $("resImg").hidden=true;$("resPack").innerHTML=c.pack?PACK(...c.pack):"";if(photoURL){const im=new Image();im.alt="Your photo";im.src=photoURL;$("resPack").replaceChildren(im)}
  $("resActs").innerHTML=v==="ASK"?`<button class="pri" id="goAsk">Ask for a check</button>`:`<button id="share">Share</button><button id="changed">Label changed?</button>`;
- $("resNote").textContent=o.note;if(/full prototype/.test(o.note||"")){const a=document.createElement("a");a.href="https://claude.ai/artifact/VRGpizDZPY5FD7BaKgk3bm";a.target="_blank";a.rel="noopener";a.textContent="Open the full prototype ↗";a.style.cssText="display:inline-block;margin-top:8px;color:inherit;font-weight:600";$("resNote").append(document.createElement("br"),a)}
- $("goAsk")&&($("goAsk").onclick=()=>{const n=$("resName").textContent;$("askProd").value=/^(Your product|Product to identify|Product)$/.test(n)?"":n;$("askWhat").textContent="";show("ask")});
- $("changed")&&($("changed").onclick=()=>{$("askProd").value=$("resName").textContent;$("askWhat").textContent="Label change report";show("ask")});
- $("share")&&($("share").onclick=async e=>{const t=(v==="NOT"?"NOT ITALIAN":"ITALIAN")+" — "+$("resName").textContent+". "+$("resWhy").textContent;try{await navigator.clipboard.writeText(t);e.target.textContent="Copied"}catch{e.target.textContent="Couldn't copy"}});
+ $("resNote").textContent=o.note;);
  show("result");
 }
 
@@ -320,7 +317,7 @@ $("cam").addEventListener("change",async e=>{
   const r=await fetch(FN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:await b64(img),media_type:"image/jpeg"})});
   const j=await r.json().catch(()=>({}));
   if(r.status===429){fallback("Too many readings today.","Try again tomorrow, or ask us about this product.");return}
-  if(!r.ok){fallback("Automatic label reading is coming soon.","Want to see the AI read your label now? Open the full prototype (free Claude account needed).");return}
+  if(!r.ok){fallback("Label reading isn't available right now.","Try again in a while, or ask us about this product.");return}
   const list=(j.candidati||[]).filter(c=>c&&(c.nome||c.marca));
   if(!j.leggibile||!list.length){current={};renderResult("ASK",{why:"I can't read the label well enough.",by:"Ask: we'll send it to the consortia for its category",c:{nome:"Product to identify"},prova:"",note:"Try a closer photo of the back, where the origin is."});return}
   list.length>1?renderChoose(list):decide(list[0]);
