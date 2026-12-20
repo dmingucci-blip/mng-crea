@@ -282,7 +282,7 @@ function renderResult(v,o){
  $("resProof").hidden=!o.prova;$("resQ").textContent=o.prova||"";
  $("resImg").hidden=true;$("resPack").innerHTML=c.pack?PACK(...c.pack):"";if(photoURL){const im=new Image();im.alt="Your photo";im.src=photoURL;$("resPack").replaceChildren(im)}
  $("resActs").innerHTML=v==="ASK"?`<button class="pri" id="goAsk">Ask for a check</button>`:`<button id="share">Share</button><button id="changed">Label changed?</button>`;
- $("resNote").textContent=o.note;);
+ $("resNote").textContent=o.note;
  show("result");
 }
 
