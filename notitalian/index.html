@@ -309,16 +309,22 @@ Look at the photo. Use ONLY what is written or visible on the pack: do not guess
 Reply with JSON only, in English (keep the label line exactly as written):
 {"leggibile":true|false,"candidati":[{"nome":"product name","marca":"brand","formato":"size","paese_produzione":"stated country of production or processing, in English, or empty","luogo_produzione":"place of production as written, or empty","ingrediente_principale":"","origine_ingrediente":"stated origin of the main ingredient as written (e.g. Canada, EU and non-EU), or empty","nome_protetto":"Italian PDO/PGI/DOC name evoked or imitated (e.g. Parmigiano Reggiano, Prosecco, Aceto Balsamico di Modena), or empty","riga_prova":"the exact label line stating the origin, or empty"}]}
 Give more than one candidate only if you are unsure which product it is (at most 3), most likely first.`;
+const FN="https://pxtkesigejaxiarfjhgu.supabase.co/functions/v1/notitalian-read";
+const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=rej;r.readAsDataURL(blob)});
+function fallback(why,note){current={};renderResult("ASK",{why,by:"Meanwhile, ask: we'll check it for you",c:{nome:"Your product"},prova:"",note})}
 $("cam").addEventListener("change",async e=>{
  const f=e.target.files[0];e.target.value="";if(!f)return;
  photoURL&&URL.revokeObjectURL(photoURL);photoURL=URL.createObjectURL(f);$("prev").src=photoURL;$("loadMsg").textContent="Recognising the product and looking for the stated origin.";show("loading");
- sample=sample||await window.claude?.use?.("sample");
- if(!sample){current={};renderResult("ASK",{why:"Automatic label reading is coming soon.",by:"Meanwhile, ask: we'll check it for you",c:{nome:"Your product"},prova:"",note:"Want to see the AI read your label now? Open the full prototype (free Claude account needed)."});return}
- try{const img=await shrink(f);const r=await sample.json(PROMPT,{images:[img],modelTier:"default"});
-  const list=(r&&r.candidati||[]).filter(c=>c&&(c.nome||c.marca));
-  if(!r||!r.leggibile||!list.length){current={};renderResult("ASK",{why:"I can't read the label well enough.",by:"Ask: we'll send it to the consortia for its category",c:{nome:"Product to identify"},prova:"",note:"Try a closer photo of the back, where the origin is."});return}
+ try{
+  const img=await shrink(f);
+  const r=await fetch(FN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:await b64(img),media_type:"image/jpeg"})});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===429){fallback("Too many readings today.","Try again tomorrow, or ask us about this product.");return}
+  if(!r.ok){fallback("Automatic label reading is coming soon.","Want to see the AI read your label now? Open the full prototype (free Claude account needed).");return}
+  const list=(j.candidati||[]).filter(c=>c&&(c.nome||c.marca));
+  if(!j.leggibile||!list.length){current={};renderResult("ASK",{why:"I can't read the label well enough.",by:"Ask: we'll send it to the consortia for its category",c:{nome:"Product to identify"},prova:"",note:"Try a closer photo of the back, where the origin is."});return}
   list.length>1?renderChoose(list):decide(list[0]);
- }catch(err){$("loadMsg").textContent=err&&err.code==="rate_limited"?"Too many requests, try again shortly.":"Reading failed. Try again or use the samples.";setTimeout(()=>show("home"),2500)}
+ }catch(err){fallback("Reading didn't work this time.","Try again, or ask us about this product.")}
 });
 
 function resetAsk(){$("askForm").hidden=false;$("askDone").hidden=true;$("askForm").reset()}
