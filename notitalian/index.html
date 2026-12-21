@@ -180,6 +180,13 @@ button:focus-visible,input:focus-visible,label:focus-visible{outline:2px solid v
 .row{display:grid;grid-template-columns:8.5em 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
 .row dt{color:var(--soft);font:500 11px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding-top:3px}.row dd{margin:0}
 .proof{margin:18px 0 0;background:#f6efdf;color:var(--cink);border-radius:4px;padding:14px 16px;font-family:"Courier New",Courier,monospace;transform:rotate(-1deg);box-shadow:0 14px 24px -16px rgba(0,0,0,.6)}
+.orig{margin:22px 0 0;border-top:2px solid var(--gold);padding-top:14px}
+.orig small{display:block;font:500 10px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.orig h3{margin:6px 0 4px;font:600 30px/1.05 "Cormorant Garamond",serif;font-style:italic;color:var(--ink)}
+.orig h3 span{font:500 11px "IBM Plex Mono",monospace;font-style:normal;letter-spacing:.12em;margin-left:8px;padding:3px 7px;border:1px solid var(--gold);color:var(--gold);vertical-align:middle;border-radius:3px}
+.orig p{margin:0 0 10px;font-size:14px;color:var(--soft)}
+.orig a{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:15px}
+.orig a i{font:500 10px "IBM Plex Mono",monospace;padding-right:2px;font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);white-space:nowrap;align-self:center}
 .proof small{display:block;font:500 10px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--csoft)}
 .proof q{display:block;font-weight:700;font-size:20px;margin-top:6px;quotes:"“" "”"}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
@@ -199,6 +206,7 @@ button:focus-visible,input:focus-visible,label:focus-visible{outline:2px solid v
   <div class="prod"><div id="resPack"></div><div><div class="name" id="resName"></div><div class="small" id="resBrand" style="font-size:15px;margin-top:4px"></div></div></div>
   <dl class="rows" id="resRows"></dl>
   <div class="proof" id="resProof" hidden><small>Proof from the label</small><q id="resQ"></q></div>
+  <div class="orig" id="resOrig" hidden></div>
   <div class="acts" id="resActs"></div>
   <p class="small" id="resNote" style="margin:14px 0 0"></p>
 </div>
@@ -285,7 +293,7 @@ button:focus-visible,input:focus-visible,label:focus-visible{outline:2px solid v
 {
 // Sample list: in production it comes from the shared register of signatories.
 let REG=[
- {id:"r1",pack:["shaker","#2b3a55","PARMESAN"],verdetto:"NOT",nome:"Grated Parmesan",marca:"Sample brand A",formato:"227 g",motivo:"Made outside Italy",dettaglio:"made in the United States",imita:"Parmigiano Reggiano PDO",prova:"Made in Wisconsin, USA",firma:"Protection consortium (sample)",data:"12/2026",keys:["parmesan","parmigiano"]},
+ {id:"r1",pack:["shaker","#2b3a55","PARMESAN"],verdetto:"NOT",nome:"Grated Parmesan",marca:"Sample brand A",formato:"227 g",motivo:"Made outside Italy",dettaglio:"made in the United States",imita:"Parmigiano Reggiano PDO",originale:{nome:"Parmigiano Reggiano",tipo:"DOP",descrizione:"Made only in the provinces of Parma, Reggio Emilia, Modena, Bologna west of the Reno and Mantua south of the Po.",link:[{ruolo:"consorzio",nome:"Consorzio del Formaggio Parmigiano Reggiano",url:"https://www.parmigianoreggiano.it"},{ruolo:"certificatore",nome:"OCQ PR · control body",url:"https://www.ocqpr.it"}]},prova:"Made in Wisconsin, USA",firma:"Protection consortium (sample)",data:"12/2026",keys:["parmesan","parmigiano"]},
  {id:"r3",pack:["jar","#b4292f","BOLOGNESE"],verdetto:"NOT",nome:"Bolognese sauce",marca:"Sample brand C",formato:"400 g",motivo:"Made outside Italy",dettaglio:"made in Germany",imita:"Ragù alla bolognese",prova:"Hergestellt in Deutschland",firma:"Trade association (sample)",data:"11/2026",keys:["bolognese","ragu","ragù"]},
  {id:"r4",pack:["can","#c9a227","PROSECCO"],verdetto:"NOT",nome:"Sparkling Prosecco in a can",marca:"Sample brand D",formato:"200 ml",motivo:"Made outside Italy",dettaglio:"made in Brazil",imita:"Prosecco DOC",prova:"Produzido no Brasil",firma:"Protection consortium (sample)",data:"10/2026",keys:["prosecco"]},
  {id:"r5",pack:["wedge","#00a98c","24 MESI"],verdetto:"YES",nome:"Parmigiano Reggiano 24 months",marca:"Sample dairy",formato:"300 g",motivo:"PDO verified",dettaglio:"made in the area of origin",imita:"",prova:"Consortium seal",firma:"Parmigiano Reggiano Consortium (sample)",data:"12/2026",keys:["parmigiano reggiano"]}
@@ -311,10 +319,11 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const views=["home","loading","choose","result","ask","list","contest"];
 const NM=document.getElementById("markTpl").innerHTML;
 const FLAG=t=>`<div class="disc${t?" big":""}"><i></i><i></i><i></i>${t?`<b>${t}</b>`:""}</div>`;
-let photoURL=null,current=null,sample=null,db=null;
+let lastImg=null,photoURL=null,current=null,sample=null,db=null;
 
 function show(v){views.forEach(x=>$(x).hidden=x!==v);scrollTo(0,0)}
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){show(g.dataset.go);if(g.dataset.go==="home")resetAsk()}});
+const ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB4dGtlc2lnZWpheGlhcmZqaGd1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI3MzkwODYsImV4cCI6MjEwODMxNTA4Nn0.74JBwgBPPhQLioySHzn0IYmj0-eTzCl13QCnS0IXSjA";
 const SB="https://pxtkesigejaxiarfjhgu.supabase.co/rest/v1/rpc/",SBK="sb_publishable_rYzMbtzAzq1c5AYK1sMXxg_Ea6oBkJD";
 const rpc=(f,b)=>fetch(SB+f,{method:"POST",headers:{"Content-Type":"application/json",apikey:SBK},body:JSON.stringify(b||{})}).then(async r=>{const j=await r.json();if(!r.ok)throw new Error(j.message||"error");return j});
 const setCount=()=>$("nCount").textContent=String(REG.filter(r=>r.verdetto==="NOT").length).padStart(4,"0");
@@ -322,7 +331,7 @@ setCount();
 rpc("notitalian_elenco").then(l=>{if(Array.isArray(l)&&l.length){REG=l.map(x=>({...x,keys:x.chiavi||[],pack:x.pack||["box","#2b3a55","?"],marca:x.marca||"",imita:x.imita||""}));setCount()}}).catch(()=>{});
 const packOf=d=>d.c?.pack||(d.reg&&(REG.find(r=>r.nome===d.reg)||{}).pack)||["shaker","#2b3a55","PARMESAN"];
 $("demoChips").innerHTML=DEMO.map((d,i)=>`<button data-demo="${i}">${PACK(...packOf(d))}<span>${esc(d.t)}</span></button>`).join("");
-$("demoChips").addEventListener("click",e=>{const b=e.target.closest("[data-demo]");if(!b)return;const d=DEMO[b.dataset.demo];photoURL=null;
+$("demoChips").addEventListener("click",e=>{const b=e.target.closest("[data-demo]");if(!b)return;const d=DEMO[b.dataset.demo];photoURL=null;lastImg=null;
  if(d.multi){const c=DEMO[0].c;renderChoose([c,{...c,nome:"Parmesan wedge",formato:"170 g",riga_prova:"",pack:["wedge","#2b3a55","PARMESAN"]},{...c,nome:"Parmesan & Romano",formato:"225 g",nome_protetto:"",riga_prova:"",pack:["shaker","#6b4a7a","P & ROMANO"]}]);return}
  if(d.reg){const r=REG.find(x=>x.nome===d.reg);if(!r)return;decide({nome:r.nome,marca:r.marca,formato:r.formato,pack:r.pack});return}
  decide(d.c)});
@@ -335,7 +344,7 @@ const SIGN="In the real system a verdict joins the public list only once a verif
 
 function decide(c){
  current=c;const r=findReg(c);
- if(r){renderResult(r.verdetto,{why:r.motivo+": "+r.dettaglio,by:"Signed by "+r.firma+" · "+r.data,c:{...c,nome:r.nome,marca:r.marca,formato:r.formato,pack:r.pack},imita:r.imita,prova:r.prova,vid:r.id&&!r.id.startsWith("r")?r.id:null,note:r.stato==="contestato"?"Contested by the producer: the case is open.":""});return}
+ if(r){renderResult(r.verdetto,{why:r.motivo+(r.dettaglio?": "+String(r.dettaglio).replace(/^made in (the )?/i,""):""),by:"Signed by "+r.firma+" · "+r.data,c:{...c,nome:r.nome,marca:r.marca,formato:r.formato,pack:r.pack},imita:r.imita,orig:r.originale||null,foto:r.prova_foto||(r.foto&&r.foto[0])||null,prova:r.prova,vid:r.id&&!r.id.startsWith("r")?r.id:null,note:r.stato==="contestato"?"Contested by the producer: the case is open.":""});return}
  const out=c.paese_produzione&&!isIt(c.paese_produzione)&&!mixed(c.paese_produzione);
  if(c.nome_protetto&&out){renderResult("NOT",{why:"Made outside Italy: "+c.paese_produzione,by:AUTO,c,imita:c.nome_protetto,prova:c.riga_prova,note:SIGN});return}
  if(out){renderResult("NOT",{why:"Made outside Italy: "+c.paese_produzione,by:AUTO,c,imita:c.nome_protetto,prova:c.riga_prova,note:SIGN});return}
@@ -350,10 +359,13 @@ function renderResult(v,o){
  $("resWhy").className="why"+(v==="NOT"?" not":"");
  $("resWhy").textContent=o.why;$("resBy").textContent=o.by;
  const c=o.c;$("resName").textContent=c.nome||"Product";$("resBrand").textContent=c.marca||"";
- const rows=[["Size",c.formato],["Made in",c.luogo_produzione||c.paese_produzione],["Main ingredient",c.ingrediente_principale&&(c.ingrediente_principale+(c.origine_ingrediente?" ("+c.origine_ingrediente+")":""))],["Inspired by",o.imita&&(o.imita+" · the original is Italian")]].filter(r=>r[1]);
+ const rows=[["Size",c.formato],["Made in",c.luogo_produzione||c.paese_produzione],["Main ingredient",c.ingrediente_principale&&(c.ingrediente_principale+(c.origine_ingrediente?" ("+c.origine_ingrediente+")":""))],["Inspired by",!o.orig&&o.imita&&(o.imita+" · the original is Italian")]].filter(r=>r[1]);
  $("resRows").innerHTML=rows.map(r=>`<div class="row"><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join("");
  $("resProof").hidden=!o.prova;$("resQ").textContent=o.prova||"";
- $("resImg").hidden=true;$("resPack").innerHTML=c.pack?PACK(...c.pack):"";if(photoURL){const im=new Image();im.alt="Your photo";im.src=photoURL;$("resPack").replaceChildren(im)}
+ const og=o.orig,ROLE={consorzio:"Consortium",certificatore:"Certification",produttori:"Producers",disciplinare:"Rules",ricetta:"Recipe"};
+ $("resOrig").hidden=!og;
+ if(og)$("resOrig").innerHTML=`<small>Inspired by · the original</small><h3>${esc(og.nome)}${og.tipo?`<span>${esc(og.tipo)}</span>`:""}</h3>${og.descrizione?`<p>${esc(og.descrizione)}</p>`:""}`+(og.link||[]).filter(l=>/^https:\/\//.test(l.url||"")).map(l=>`<a href="${esc(encodeURI(l.url))}" target="_blank" rel="noopener">${esc(l.nome)}<i>${esc(ROLE[l.ruolo]||l.ruolo||"")} ↗</i></a>`).join("");
+ $("resImg").hidden=true;$("resPack").innerHTML=c.pack?PACK(...c.pack):"";if(o.foto&&!photoURL){const im=new Image();im.alt=c.nome||"Product";im.src=o.foto;$("resPack").replaceChildren(im)}if(photoURL){const im=new Image();im.alt="Your photo";im.src=photoURL;$("resPack").replaceChildren(im)}
  current={...(current||{}),_v:v,_vid:o.vid||null,_nome:[c.nome,c.marca].filter(Boolean).join(" · ")};
  $("resActs").innerHTML=v==="ASK"?`<button class="pri" data-act="ask">Ask for a check</button>`:`<button data-act="share">Share</button>`+(o.vid?`<button data-act="contest">Producer? Contest</button>`:`<button data-act="ask">Label changed?</button>`);
  $("resNote").textContent=o.note;
@@ -387,7 +399,7 @@ $("cam").addEventListener("change",async e=>{
  const f=e.target.files[0];e.target.value="";if(!f)return;
  photoURL&&URL.revokeObjectURL(photoURL);photoURL=URL.createObjectURL(f);$("prev").src=photoURL;$("loadMsg").textContent="Recognising the product and looking for the stated origin.";show("loading");
  try{
-  const img=await shrink(f);
+  const img=await shrink(f);lastImg=img;
   const r=await fetch(FN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:await b64(img),media_type:"image/jpeg"})});
   const j=await r.json().catch(()=>({}));
   if(r.status===429){fallback("Too many readings today.","Try again tomorrow, or ask us about this product.");return}
@@ -417,7 +429,9 @@ $("askForm").addEventListener("submit",async e=>{
  const em=$("askEmail").value.trim(),pr=$("askProd").value.trim()||"(not specified)";
  const msg="Product: "+pr+"\nRequest: "+($("askWhat").textContent||"Ask")+"\nEmail: "+em+"\nShare email with consortia: "+($("cShare").checked?"yes":"no")+"\nNewsletter: "+($("cNews").checked?"yes":"no")+"\nPage: mng-crea.com/notitalian";
  let ok=false;
- try{await rpc("notitalian_chiedi",{p_prodotto:pr,p_marca:"",p_testo:$("askWhat").textContent||"",p_email:em,p_condivisione:$("cShare").checked,p_avvisi:$("cNews").checked});ok=true}catch{}
+ let foto=null;
+ if(lastImg&&photoURL){try{const path="richieste/"+crypto.randomUUID()+".jpg";const u=await fetch("https://pxtkesigejaxiarfjhgu.supabase.co/storage/v1/object/notitalian-foto/"+path,{method:"POST",headers:{apikey:SBK,Authorization:"Bearer "+ANON,"Content-Type":"image/jpeg"},body:lastImg});if(u.ok)foto=path}catch{}}
+ try{await rpc("notitalian_chiedi",{p_prodotto:pr,p_marca:"",p_testo:$("askWhat").textContent||"",p_email:em,p_condivisione:$("cShare").checked,p_avvisi:$("cNews").checked,p_foto:foto});ok=true}catch{}
  try{const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({access_key:"e98969e0-f223-4a4a-bba5-3b29bc405c90",subject:"NOT ITALIAN — ASK: "+pr,from_name:"NOT ITALIAN demo",email:em,message:msg})});ok=(await r.json()).success||ok}catch{}
  btn.disabled=false;btn.textContent="Ask";
  if(!ok){$("askWhat").textContent="Something went wrong. Please try again.";return}
