@@ -284,6 +284,7 @@ button:focus-visible,input:focus-visible,label:focus-visible{outline:2px solid v
 <button class="back" data-go="home">← back</button>
 <h2 class="cond" id="listTitle">RESULTS</h2>
 <div id="listItems"></div>
+<button class="send" id="listAsk" style="margin-top:22px">Not here? Ask for a check</button>
 </section>
 
 </div>
@@ -383,6 +384,7 @@ $("searchForm").addEventListener("submit",e=>{e.preventDefault();const raw=$("q"
  $("listTitle").textContent=hits.length?`${hits.length} result${hits.length>1?"s":""} for “${raw}”`:"Not on the list";
  $("listItems").innerHTML=hits.length?hits.map(r=>`<button class="li" data-r="${r.id}">${PACK(...r.pack)}<div style="flex:1"><b>${esc(r.nome)}</b><span>${esc(r.marca+" · "+r.motivo)}</span></div>${r.verdetto==="YES"?FLAG(""):NM}</button>`).join(""):`<p class="lede">Not on the list doesn't mean Italian. Photograph it and ask.</p><label class="mini" for="cam"><div class="disc"><i></i><i></i><i></i><b>?</b></div><span>Scan the label</span></label>`;
  show("list")});
+$("listAsk").addEventListener("click",()=>{resetAsk();photoURL=null;lastImg=null;current={_nome:$("q").value.trim()};$("askWhat").textContent=current._nome;$("askProd").value=current._nome;show("ask")});
 $("listItems").addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(!b)return;const r=REG.find(x=>x.id===b.dataset.r);photoURL=null;decide({nome:r.nome,marca:r.marca,formato:r.formato,pack:r.pack})});
 
 async function shrink(file){const bmp=await createImageBitmap(file);const s=Math.min(1,1600/Math.max(bmp.width,bmp.height));const cv=document.createElement("canvas");cv.width=Math.round(bmp.width*s);cv.height=Math.round(bmp.height*s);cv.getContext("2d").drawImage(bmp,0,0,cv.width,cv.height);return new Promise(r=>cv.toBlob(r,"image/jpeg",.85))}
