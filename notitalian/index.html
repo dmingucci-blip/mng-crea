@@ -210,6 +210,7 @@ button:focus-visible,input:focus-visible,label:focus-visible{outline:2px solid v
 .askhead .disc{width:78px;font-size:30px;flex:none}
 .askform p{margin:0 0 18px}
 .askform input[type=email],.askform input[type=text]{width:100%;font:16px Inter,sans-serif;min-height:52px;border:0;border-bottom:1px solid var(--gold);background:none;color:var(--ink);padding:0;margin-bottom:8px}
+.askform textarea{width:100%;font:16px Inter,sans-serif;min-height:96px;border:0;border-bottom:1px solid var(--gold);background:none;color:var(--ink);padding:10px 0;margin-bottom:8px;resize:vertical}
 .askform input:focus{outline:none;border-bottom-width:2px}
 .chk{display:flex;gap:12px;align-items:flex-start;margin:18px 0 0;font-size:15px;cursor:pointer}
 .chk input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--gold)}
@@ -237,6 +238,30 @@ button:focus-visible,input:focus-visible,label:focus-visible{outline:2px solid v
 </div>
 </section>
 
+<section id="contest" hidden>
+<button class="back" data-go="result">← back</button>
+<form class="askform" id="conForm">
+  <h2 class="cond" style="font-size:52px;margin:0">CONTEST<br><span class="ser" style="font-style:italic;color:var(--gold);font-weight:600;font-size:38px">this verdict</span></h2>
+  <p style="margin-top:14px">Are you the producer or the brand owner? Tell us why the verdict is wrong and attach your evidence. Every step is recorded in the register, with date and time, and you get a reference code.</p>
+  <div class="mono" id="conWhat" style="color:var(--soft);margin-bottom:16px"></div>
+  <input id="conName" type="text" required placeholder="Your name" autocomplete="name">
+  <input id="conOrg" type="text" required placeholder="Company" autocomplete="organization">
+  <input id="conRole" type="text" placeholder="Your role" autocomplete="organization-title">
+  <input id="conEmail" type="email" required placeholder="Email" autocomplete="email">
+  <textarea id="conWhy" required placeholder="Why is the verdict wrong?"></textarea>
+  <textarea id="conProof" placeholder="Evidence: documents, links, label details"></textarea>
+  <label class="chk"><input type="checkbox" id="conOk" required>I confirm I'm entitled to speak for this company. My details are used only to handle this request.</label>
+  <button class="send" type="submit" id="conSend">Send</button>
+  <p class="small" style="margin-top:12px">While the case is open the product is marked as contested. The signatory answers with reasons, and the outcome is recorded.</p>
+</form>
+<div class="done" id="conDone" hidden>
+  <h2 class="cond" style="font-size:52px;margin:0">RECEIVED</h2>
+  <p class="mono" id="conCode" style="font-size:20px;color:var(--gold)"></p>
+  <p class="small">Keep this code. The verdict is now marked as contested until the case is closed.</p>
+  <button class="send" data-go="home">Back to start</button>
+</div>
+</section>
+
 <section id="list" hidden>
 <style>
 .li{display:flex;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line);cursor:pointer;background:none;width:100%;text-align:left;color:var(--ink);border-radius:0;min-height:auto}
@@ -259,7 +284,7 @@ button:focus-visible,input:focus-visible,label:focus-visible{outline:2px solid v
 <script>
 {
 // Sample list: in production it comes from the shared register of signatories.
-const REG=[
+let REG=[
  {id:"r1",pack:["shaker","#2b3a55","PARMESAN"],verdetto:"NOT",nome:"Grated Parmesan",marca:"Sample brand A",formato:"227 g",motivo:"Fake PDO",dettaglio:"made in the United States",imita:"Parmigiano Reggiano PDO",prova:"Made in Wisconsin, USA",firma:"Protection consortium (sample)",data:"12/2026",keys:["parmesan","parmigiano"]},
  {id:"r2",pack:["box","#2b3a55","SPAGHETTI"],verdetto:"NOT",nome:"Spaghetti n.5",marca:"Sample brand B",formato:"500 g",motivo:"Foreign main ingredient",dettaglio:"durum wheat from Canada",imita:"",prova:"Paese di coltivazione del grano: Canada",firma:"Trade association (sample)",data:"12/2026",keys:["spaghetti","pasta"]},
  {id:"r3",pack:["jar","#b4292f","BOLOGNESE"],verdetto:"NOT",nome:"Bolognese sauce",marca:"Sample brand C",formato:"400 g",motivo:"Made outside Italy",dettaglio:"made in Germany",imita:"Ragù alla bolognese",prova:"Hergestellt in Deutschland",firma:"Trade association (sample)",data:"11/2026",keys:["bolognese","ragu","ragù"]},
@@ -270,7 +295,7 @@ const DEMO=[
  {t:"Parmesan, USA",c:{pack:["shaker","#2b3a55","PARMESAN"],nome:"Grated Parmesan",marca:"Sample brand A",formato:"227 g",paese_produzione:"United States",luogo_produzione:"Wisconsin, USA",ingrediente_principale:"milk",origine_ingrediente:"",nome_protetto:"Parmigiano Reggiano",riga_prova:"Made in Wisconsin, USA"}},
  {t:"Pasta, Canadian wheat",c:{pack:["box","#2b3a55","SPAGHETTI"],nome:"Spaghetti n.5",marca:"Sample brand B",formato:"500 g",paese_produzione:"Italy",luogo_produzione:"Italy",ingrediente_principale:"durum wheat semolina",origine_ingrediente:"Canada",nome_protetto:"",riga_prova:"Paese di coltivazione del grano: Canada"}},
  {t:"Pesto, unclear origin",c:{pack:["jar","#3d6b3a","PESTO"],nome:"Pesto alla genovese",marca:"Sample brand E",formato:"190 g",paese_produzione:"",luogo_produzione:"",ingrediente_principale:"basil",origine_ingrediente:"EU and non-EU",nome_protetto:"",riga_prova:""}},
- {t:"PDO signed",reg:"r5"},
+ {t:"PDO signed",reg:"Parmigiano Reggiano 24 months"},
  {t:"Several matches",multi:true}
 ];
 // Illustrated packs for the sample products (invented brands). Real products show the photo from the label or the register.
@@ -284,19 +309,23 @@ const PACK=(k,col,lab)=>{const L=esc(lab).slice(0,14);const T=`<text x="60" y="T
  return `<svg viewBox="0 0 120 120" role="img" aria-label="${esc(lab)} pack"><rect width="120" height="120" rx="14" fill="var(--card)"/>${S[k]||S.box}</svg>`};
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const views=["home","loading","choose","result","ask","list"];
+const views=["home","loading","choose","result","ask","list","contest"];
 const NM=document.getElementById("markTpl").innerHTML;
 const FLAG=t=>`<div class="disc${t?" big":""}"><i></i><i></i><i></i>${t?`<b>${t}</b>`:""}</div>`;
 let photoURL=null,current=null,sample=null,db=null;
 
 function show(v){views.forEach(x=>$(x).hidden=x!==v);scrollTo(0,0)}
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){show(g.dataset.go);if(g.dataset.go==="home")resetAsk()}});
-$("nCount").textContent=String(REG.filter(r=>r.verdetto==="NOT").length).padStart(4,"0");
-const packOf=d=>d.c?.pack||(d.reg&&REG.find(r=>r.id===d.reg).pack)||["shaker","#2b3a55","PARMESAN"];
+const SB="https://pxtkesigejaxiarfjhgu.supabase.co/rest/v1/rpc/",SBK="sb_publishable_rYzMbtzAzq1c5AYK1sMXxg_Ea6oBkJD";
+const rpc=(f,b)=>fetch(SB+f,{method:"POST",headers:{"Content-Type":"application/json",apikey:SBK},body:JSON.stringify(b||{})}).then(async r=>{const j=await r.json();if(!r.ok)throw new Error(j.message||"error");return j});
+const setCount=()=>$("nCount").textContent=String(REG.filter(r=>r.verdetto==="NOT").length).padStart(4,"0");
+setCount();
+rpc("notitalian_elenco").then(l=>{if(Array.isArray(l)&&l.length){REG=l.map(x=>({...x,keys:x.chiavi||[],pack:x.pack||["box","#2b3a55","?"],marca:x.marca||"",imita:x.imita||""}));setCount()}}).catch(()=>{});
+const packOf=d=>d.c?.pack||(d.reg&&(REG.find(r=>r.nome===d.reg)||{}).pack)||["shaker","#2b3a55","PARMESAN"];
 $("demoChips").innerHTML=DEMO.map((d,i)=>`<button data-demo="${i}">${PACK(...packOf(d))}<span>${esc(d.t)}</span></button>`).join("");
 $("demoChips").addEventListener("click",e=>{const b=e.target.closest("[data-demo]");if(!b)return;const d=DEMO[b.dataset.demo];photoURL=null;
  if(d.multi){const c=DEMO[0].c;renderChoose([c,{...c,nome:"Parmesan wedge",formato:"170 g",riga_prova:"",pack:["wedge","#2b3a55","PARMESAN"]},{...c,nome:"Parmesan & Romano",formato:"225 g",nome_protetto:"",riga_prova:"",pack:["shaker","#6b4a7a","P & ROMANO"]}]);return}
- if(d.reg){const r=REG.find(x=>x.id===d.reg);decide({nome:r.nome,marca:r.marca,formato:r.formato,pack:r.pack});return}
+ if(d.reg){const r=REG.find(x=>x.nome===d.reg);if(!r)return;decide({nome:r.nome,marca:r.marca,formato:r.formato,pack:r.pack});return}
  decide(d.c)});
 
 const isIt=s=>/\b(ital|italia|italy|italie|italien)/i.test(s||"");
@@ -307,7 +336,7 @@ const SIGN="In the real system a verdict joins the public list only once a verif
 
 function decide(c){
  current=c;const r=findReg(c);
- if(r){renderResult(r.verdetto,{why:r.motivo+": "+r.dettaglio,by:"Signed by "+r.firma+" · "+r.data,c:{...c,nome:r.nome,marca:r.marca,formato:r.formato,pack:r.pack},imita:r.imita,prova:r.prova,note:""});return}
+ if(r){renderResult(r.verdetto,{why:r.motivo+": "+r.dettaglio,by:"Signed by "+r.firma+" · "+r.data,c:{...c,nome:r.nome,marca:r.marca,formato:r.formato,pack:r.pack},imita:r.imita,prova:r.prova,vid:r.id&&!r.id.startsWith("r")?r.id:null,note:r.stato==="contestato"?"Contested by the producer: the case is open.":""});return}
  const out=c.paese_produzione&&!isIt(c.paese_produzione)&&!mixed(c.paese_produzione);
  if(c.nome_protetto&&out){renderResult("NOT",{why:"Fake PDO: made in "+c.paese_produzione,by:AUTO,c,imita:c.nome_protetto,prova:c.riga_prova,note:SIGN});return}
  if(out){renderResult("NOT",{why:"Made outside Italy: "+c.paese_produzione,by:AUTO,c,imita:c.nome_protetto,prova:c.riga_prova,note:SIGN});return}
@@ -326,7 +355,8 @@ function renderResult(v,o){
  $("resRows").innerHTML=rows.map(r=>`<div class="row"><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join("");
  $("resProof").hidden=!o.prova;$("resQ").textContent=o.prova||"";
  $("resImg").hidden=true;$("resPack").innerHTML=c.pack?PACK(...c.pack):"";if(photoURL){const im=new Image();im.alt="Your photo";im.src=photoURL;$("resPack").replaceChildren(im)}
- $("resActs").innerHTML=v==="ASK"?`<button class="pri" id="goAsk">Ask for a check</button>`:`<button id="share">Share</button><button id="changed">Label changed?</button>`;
+ current={...(current||{}),_v:v,_vid:o.vid||null,_nome:[c.nome,c.marca].filter(Boolean).join(" · ")};
+ $("resActs").innerHTML=v==="ASK"?`<button class="pri" data-act="ask">Ask for a check</button>`:`<button data-act="share">Share</button>`+(o.vid?`<button data-act="contest">Producer? Contest</button>`:`<button data-act="ask">Label changed?</button>`);
  $("resNote").textContent=o.note;
  show("result");
 }
@@ -369,13 +399,27 @@ $("cam").addEventListener("change",async e=>{
  }catch(err){fallback("Reading didn't work this time.","Try again, or ask us about this product.")}
 });
 
+$("resActs").addEventListener("click",async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
+ if(a==="ask"){resetAsk();$("askWhat").textContent=current?._nome||"";$("askProd").value=current?._nome||"";show("ask")}
+ if(a==="contest"){$("conForm").hidden=false;$("conDone").hidden=true;$("conWhat").textContent=current?._nome||"";show("contest")}
+ if(a==="share"){const t="NOT ITALIAN: "+(current?._nome||"")+" — "+$("resWhy").textContent;try{if(navigator.share)await navigator.share({title:"NOT ITALIAN",text:t,url:location.href});else{await navigator.clipboard.writeText(t+" "+location.href);b.textContent="Copied"}}catch{}}
+});
+$("conForm").addEventListener("submit",async e=>{e.preventDefault();const btn=$("conSend");
+ if(!$("conOk").checked||!current?._vid)return;btn.disabled=true;btn.textContent="Sending…";
+ try{const code=await rpc("notitalian_contesta",{p_verdetto:current._vid,p_nome:$("conName").value,p_organizzazione:$("conOrg").value,p_ruolo:$("conRole").value,p_email:$("conEmail").value,p_motivazione:$("conWhy").value,p_prove:$("conProof").value});
+  const r=REG.find(x=>x.id===current._vid);if(r)r.stato="contestato";
+  $("conCode").textContent="Reference "+code;$("conForm").hidden=true;$("conDone").hidden=false;
+  fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({access_key:"e98969e0-f223-4a4a-bba5-3b29bc405c90",subject:"NOT ITALIAN — CONTEST "+code+": "+current._nome,from_name:"NOT ITALIAN",message:"New contest "+code+" on "+current._nome+" from "+$("conOrg").value+". Details in the register."})}).catch(()=>{});
+ }catch(err){$("conWhat").textContent="Something went wrong. Please check the fields and try again."}
+ btn.disabled=false;btn.textContent="Send"});
 function resetAsk(){$("askForm").hidden=false;$("askDone").hidden=true;$("askForm").reset()}
 $("askForm").addEventListener("submit",async e=>{
  e.preventDefault();const btn=$("askSend");btn.disabled=true;btn.textContent="Sending…";
  const em=$("askEmail").value.trim(),pr=$("askProd").value.trim()||"(not specified)";
  const msg="Product: "+pr+"\nRequest: "+($("askWhat").textContent||"Ask")+"\nEmail: "+em+"\nShare email with consortia: "+($("cShare").checked?"yes":"no")+"\nNewsletter: "+($("cNews").checked?"yes":"no")+"\nPage: mng-crea.com/notitalian";
  let ok=false;
- try{const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({access_key:"e98969e0-f223-4a4a-bba5-3b29bc405c90",subject:"NOT ITALIAN — ASK: "+pr,from_name:"NOT ITALIAN demo",email:em,message:msg})});ok=(await r.json()).success}catch{}
+ try{await rpc("notitalian_chiedi",{p_prodotto:pr,p_marca:"",p_testo:$("askWhat").textContent||"",p_email:em,p_condivisione:$("cShare").checked,p_avvisi:$("cNews").checked});ok=true}catch{}
+ try{const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({access_key:"e98969e0-f223-4a4a-bba5-3b29bc405c90",subject:"NOT ITALIAN — ASK: "+pr,from_name:"NOT ITALIAN demo",email:em,message:msg})});ok=(await r.json()).success||ok}catch{}
  btn.disabled=false;btn.textContent="Ask";
  if(!ok){$("askWhat").textContent="Something went wrong. Please try again.";return}
  $("askDoneNote").textContent="Your request has been received.";
