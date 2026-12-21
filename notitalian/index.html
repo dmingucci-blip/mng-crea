@@ -350,7 +350,7 @@ function renderResult(v,o){
  $("resWhy").className="why"+(v==="NOT"?" not":"");
  $("resWhy").textContent=o.why;$("resBy").textContent=o.by;
  const c=o.c;$("resName").textContent=c.nome||"Product";$("resBrand").textContent=c.marca||"";
- const rows=[["Size",c.formato],["Made in",c.luogo_produzione||c.paese_produzione],["Main ingredient",c.ingrediente_principale&&(c.ingrediente_principale+(c.origine_ingrediente?" ("+c.origine_ingrediente+")":""))],["Imitates",o.imita]].filter(r=>r[1]);
+ const rows=[["Size",c.formato],["Made in",c.luogo_produzione||c.paese_produzione],["Main ingredient",c.ingrediente_principale&&(c.ingrediente_principale+(c.origine_ingrediente?" ("+c.origine_ingrediente+")":""))],["Inspired by",o.imita&&(o.imita+" · the original is Italian")]].filter(r=>r[1]);
  $("resRows").innerHTML=rows.map(r=>`<div class="row"><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join("");
  $("resProof").hidden=!o.prova;$("resQ").textContent=o.prova||"";
  $("resImg").hidden=true;$("resPack").innerHTML=c.pack?PACK(...c.pack):"";if(photoURL){const im=new Image();im.alt="Your photo";im.src=photoURL;$("resPack").replaceChildren(im)}
