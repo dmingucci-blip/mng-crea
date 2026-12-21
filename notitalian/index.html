@@ -2,32 +2,34 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f1b30">
-<title>NOT ITALIAN — demo · mng crea</title>
-<meta name="claude:search" content="Phone app prototype that checks whether a food product is really Italian. You tap a round Italian flag button with a question mark, photograph the label, and the AI recognises the product and shows a card with the verdict: NOT ITALIAN, italian signed by a consortium, or ask to request a check by email. Deep blue and gold design with an elegant serif; the round button uses the real Italian flag colours.">
+<title>NOT ITALIAN</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0f1b30;--ink:#f3ecdc;--soft:#a9b0bd;--line:#26344d;--card:#f1e4c3;--cink:#1d1a12;--csoft:#7d6f52;--cline:#e0cfa5;--gold:#c9a24e;--o:#c9a24e;--fg:#009246;--fw:#f4f5f0;--fr:#ce2b37;--st:#ce2b37}
-
+:root{--bg:#0f1b30;--bg2:#16264a;--ink:#f3ecdc;--soft:#9aa4b6;--line:#2a3a5c;--gold:#c9a24e;--card:#f1e4c3;--cink:#16130c;--csoft:#776a4f;--fg:#009246;--fw:#f4f5f0;--fr:#ce2b37}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:radial-gradient(130% 70% at 50% -5%,#22386180 0%,transparent 60%),radial-gradient(90% 60% at 100% 100%,#0a1428 0%,transparent 70%),linear-gradient(180deg,#132341 0%,#0f1b30 45%,#0b1527 100%) fixed var(--bg);min-height:100vh;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-.app{max-width:460px;margin:0 auto;padding:18px 20px 56px}
-h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1;margin:0;letter-spacing:-.005em}
-.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12px;letter-spacing:.02em}
-button{font:500 15px Inter,sans-serif;min-height:48px;border-radius:99px;border:0;padding:0 22px;cursor:pointer}
-button:focus-visible,input:focus-visible,label:focus-visible{outline:2px solid var(--o);outline-offset:4px}
-.small{font-size:13px;color:var(--soft)}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;min-height:100vh;background:radial-gradient(120% 60% at 100% 0%,#203a68 0%,transparent 55%),linear-gradient(180deg,#132341,#0b1527) fixed}
+.app{max-width:460px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 18px 60px;position:relative}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.cond{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.01em;line-height:.88}
+.ser{font-family:"Cormorant Garamond",Georgia,serif}
+.fa{font-family:"Arial Black",Arial,sans-serif;font-weight:900}.ft{font-family:"Times New Roman",Times,serif;font-weight:700}.fc{font-family:"Courier New",Courier,monospace;font-weight:700}
+button{font:600 15px Inter,sans-serif;min-height:48px;border-radius:99px;border:0;padding:0 22px;cursor:pointer}
+button:focus-visible,input:focus-visible,label:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
 [hidden]{display:none!important}
+.small{font-size:13px;color:var(--soft)}
+.markbox{background:#fff;border-radius:10px;padding:2px}
 .mark{display:block;width:100%;height:auto}
-.markbox{background:#fff;border-radius:12px}
 .disc{position:relative;aspect-ratio:1;border-radius:50%;overflow:hidden;display:flex;box-shadow:0 0 0 2px var(--gold)}
 .disc i{flex:1}.disc i:nth-child(1){background:var(--fg)}.disc i:nth-child(2){background:var(--fw)}.disc i:nth-child(3){background:var(--fr)}
-.disc::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.38),rgba(255,255,255,0) 42%),radial-gradient(circle at 50% 115%,rgba(0,0,0,.32),rgba(0,0,0,0) 58%);box-shadow:inset 0 -8px 18px rgba(0,0,0,.22),inset 0 5px 12px rgba(255,255,255,.28)}
-.disc.ask::after{background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.12),rgba(255,255,255,0) 45%);box-shadow:inset 0 -6px 14px rgba(0,0,0,.4)}
-.disc b{z-index:1;text-shadow:0 1px 0 rgba(255,255,255,.4);position:absolute;inset:0;display:grid;place-items:center;font:500 1em "Cormorant Garamond",serif;color:#0f1b30}
-.disc.ask{background:radial-gradient(circle at 40% 30%,#1d3158,#0b1527);box-shadow:0 0 0 2px var(--gold)}.disc.ask b{color:var(--gold);font-style:italic}
+.disc::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.4),rgba(255,255,255,0) 42%),radial-gradient(circle at 50% 115%,rgba(0,0,0,.35),rgba(0,0,0,0) 58%);box-shadow:inset 0 -8px 18px rgba(0,0,0,.22),inset 0 5px 12px rgba(255,255,255,.3)}
+.disc b{position:absolute;inset:0;z-index:1;display:grid;place-items:center;font:600 1em "Cormorant Garamond",serif;color:#0f1b30;text-shadow:0 1px 0 rgba(255,255,255,.4)}
+.disc.big b{font-style:italic}
+.disc.ask{background:radial-gradient(circle at 40% 30%,#1d3158,#0b1527)}.disc.ask::after{background:none;box-shadow:inset 0 -6px 14px rgba(0,0,0,.4)}.disc.ask b{color:var(--gold);font-style:italic}
+.back{background:none;color:var(--soft);padding:0;min-height:44px;border-radius:0;font:500 11px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -36,118 +38,147 @@ button:focus-visible,input:focus-visible,label:focus-visible{outline:2px solid v
 <div class="app">
 
 <style>
-header{display:flex;align-items:center;justify-content:space-between;padding:2px 0 26px}
-header .markbox{width:66px;padding:0}
-.proto{border:1px solid var(--gold);border-radius:99px;padding:4px 11px;color:var(--gold)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:4px 0 18px;border-bottom:1px solid var(--line)}
+.top .markbox{width:58px}
+.top .mono{color:var(--gold);text-align:right;line-height:1.6}
 </style>
-<header>
+<header class="top">
   <div class="markbox"><svg role="img" aria-label="NOT italian" class="mark" viewBox="0 0 81 58" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;"> <g transform="matrix(1,0,0,1,-3277.47,-1106.06)"> <g transform="matrix(0.420378,0,0,0.420378,2019.52,571.749)"> <g> <g transform="matrix(-0.945925,-1.15842e-16,1.22465e-16,-1,6007.31,2643.65)"> <path d="M3053.74,1280.63L3053.74,1364.01L3004.38,1364.01C2998.64,1364.01 2993.98,1359.61 2993.98,1354.18C2993.98,1337.81 2993.98,1305.24 2993.98,1289.52C2993.98,1284.61 2998.19,1280.63 3003.38,1280.63C3020.21,1280.63 3053.74,1280.63 3053.74,1280.63Z" style="fill:rgb(0,169,140);"/> </g> <g transform="matrix(-0.945925,-1.15842e-16,1.22465e-16,-1,5947.45,2643.65)"> <rect x="2993.98" y="1280.63" width="59.757" height="83.382" style="fill:rgb(235,235,235);"/> </g> <g transform="matrix(-0.945925,-1.15842e-16,1.22465e-16,-1,5887.59,2643.65)"> <path d="M3043.3,1280.63C3046.07,1280.63 3048.72,1281.67 3050.68,1283.52C3052.64,1285.38 3053.74,1287.89 3053.74,1290.5C3053.74,1306.85 3053.74,1339.28 3053.74,1355.02C3053.74,1357.41 3052.74,1359.69 3050.95,1361.38C3049.17,1363.07 3046.75,1364.01 3044.23,1364.01C3027.37,1364.01 2993.98,1364.01 2993.98,1364.01L2993.98,1280.63L3043.3,1280.63Z" style="fill:rgb(228,88,37);"/> </g> <g transform="matrix(1,0,0,1,106.863,95.4472)"> <text x="2901.19px" y="1244.75px" style="font-family:'Arial-BoldMT', 'Arial', sans-serif;font-weight:700;font-size:58.333px;">N</text> <text x="2956.91px" y="1244.75px" style="font-family:'TimesNewRomanPS-BoldMT', 'Times New Roman', serif;font-weight:700;font-size:61.6px;">O</text> <g transform="matrix(70.8333,0,0,70.8333,3061.68,1244.75)"> </g> <text x="3019.18px" y="1244.75px" style="font-family:'CourierNewPS-BoldMT', 'Courier New', monospace;font-weight:700;font-size:70.833px;">T</text> </g> <g transform="matrix(0.484265,0,0,0.484265,1609.57,791.909)"> <text x="2901.19px" y="1244.75px" style="font-family:'Arial-BoldMT', 'Arial', sans-serif;font-weight:700;font-size:58.333px;">i</text> <text x="2930.99px" y="1244.75px" style="font-family:'CourierNewPS-BoldMT', 'Courier New', monospace;font-weight:700;font-size:70.833px;">t</text> <text x="2990px" y="1244.75px" style="font-family:'Arial-BoldMT', 'Arial', sans-serif;font-weight:700;font-size:58.333px;">a</text> <text x="3036.03px" y="1244.75px" style="font-family:'CourierNewPS-BoldMT', 'Courier New', monospace;font-weight:700;font-size:70.833px;">l</text> <text x="3095.04px" y="1244.75px" style="font-family:'TimesNewRomanPS-BoldMT', 'Times New Roman', serif;font-weight:700;font-size:61.6px;">i<tspan x="3126.51px " y="1244.75px ">a</tspan></text> <g transform="matrix(58.3333,0,0,58.3333,3207.3,1244.75)"> </g> <text x="3171.66px" y="1244.75px" style="font-family:'Arial-BoldMT', 'Arial', sans-serif;font-weight:700;font-size:58.333px;">n</text> </g> <path d="M3170.79,1376.16C3094.03,1386.82 3094.07,1387.07 3054.76,1392.02C3038.67,1394.04 3011.48,1396.92 3006.74,1397.43C3006.6,1397.44 3006.46,1397.53 3006.34,1397.47C3006.06,1397.34 3005.89,1397.04 3005.61,1396.91C3006.02,1396.84 3006.17,1396.2 3006.57,1396.13C3007.03,1396.05 3037.64,1391.66 3048.71,1390.23C3050.62,1389.98 3052.53,1389.74 3054.45,1389.5C3093.76,1384.57 3093.78,1384.82 3170.79,1376.16Z" style="fill:rgb(180,41,47);"/> <g transform="matrix(0.938981,0,0,0.943843,188.766,71.4732)"> <path d="M3172.36,1272.06C3172.43,1272.06 3179.59,1271.64 3184.9,1277.69C3187.43,1280.57 3188.97,1284.36 3188.99,1288.48C3189.1,1310.77 3189.53,1399.13 3189.37,1400.76C3188.62,1408.35 3182.19,1414.31 3174.32,1414.33C3131.62,1414.42 3001.51,1414.25 2999.98,1414.1C2992.4,1413.32 2986.53,1406.94 2986.54,1399.26C2986.69,1286.65 2985.93,1286.54 2987.21,1282.07C2989.21,1275.12 2995.71,1271.77 3000.59,1271.77C3057.85,1271.83 3115.11,1271.89 3172.36,1271.94L3172.36,1272.06ZM3172.36,1273.42L3172.36,1273.54C3001.6,1273.73 3001.31,1272.51 2996.17,1274.68C2991.82,1276.51 2988.66,1280.84 2988.66,1285.97C2988.67,1295.13 2988.78,1399.72 2988.86,1400.54C2989.52,1406.84 2994.86,1411.87 3001.52,1411.87C3087.91,1411.81 3087.91,1411.58 3174.31,1411.71C3181.26,1411.72 3186.91,1406.14 3186.93,1399.21C3187.2,1320.32 3187.44,1288.19 3187.32,1286.95C3186.92,1282.86 3183.69,1273.91 3172.36,1273.42Z" style="fill:rgb(15,0,0);"/> </g> </g> </g> </g> </svg></div>
-  <a class="proto mono" href="/progetti/not-italian.html" style="text-decoration:none">about</a>
+  <div class="mono"><span id="issue">N°0001</span><br><span id="today"></span></div>
 </header>
 
 <section id="home">
 <style>
-.intro h1{font-size:clamp(40px,12vw,54px)}
-.intro h1 em{color:var(--gold)}
-.intro h1 .ni{font-style:normal;white-space:nowrap}
-.intro p{margin:12px 0 0;color:var(--soft);font-size:17px;max-width:30ch}
-.scan{display:grid;place-items:center;margin:30px 0 8px;cursor:pointer;position:relative}
-.scan .ring{width:min(84vw,300px);aspect-ratio:1;position:relative;display:grid;place-items:center}
-.scan svg.txt{position:absolute;inset:0;width:100%;height:100%;animation:spin 28s linear infinite}
-.scan svg.txt text{font:500 10.5px "IBM Plex Mono",monospace;letter-spacing:3.4px;fill:var(--gold)}
-.scan .disc{width:74%;font-size:clamp(110px,36vw,160px);transition:transform .2s;box-shadow:0 0 0 2px var(--gold),0 0 0 9px var(--bg),0 0 0 10px #3a4a66,0 24px 50px -14px rgba(0,0,0,.6)}
+.hero{position:relative;padding:22px 0 0}
+.hero .side{position:absolute;right:-2px;top:26px;writing-mode:vertical-rl;color:var(--gold)}
+.k1{font-size:22px;color:var(--soft);margin:0}
+.k2{font-size:clamp(92px,30vw,128px);color:var(--gold);font-style:italic;line-height:.82;margin:2px 0 0 -4px;font-weight:600}
+.k3{font-size:clamp(60px,19.5vw,84px);line-height:.95;margin:10px 0 0;letter-spacing:-.01em;white-space:nowrap}
+.k3 .q{color:var(--fr);font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:600}
+.tag{margin:18px 0 0;font-size:16px;color:var(--ink);max-width:24ch}
+.tag b{font-weight:600;color:var(--gold)}
+.stage{position:relative;margin:26px -18px 0;height:min(96vw,420px);overflow:hidden}
+.stage::before{content:"";position:absolute;left:0;right:0;bottom:0;height:58%;background:var(--card);clip-path:polygon(0 38%,100% 0,100% 100%,0 100%)}
+.stage .big{position:absolute;right:14px;bottom:10px;font-size:clamp(120px,40vw,176px);color:#e3d2a6;line-height:.8;pointer-events:none}
+.scan{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);cursor:pointer;display:grid;place-items:center}
+.scan .ring{width:min(80vw,330px);aspect-ratio:1;position:relative;display:grid;place-items:center}
+.scan svg.txt{position:absolute;inset:0;width:100%;height:100%;animation:spin 30s linear infinite}
+.scan svg.txt text{font:500 10.5px "IBM Plex Mono",monospace;letter-spacing:3.6px;fill:var(--gold)}
+.scan .disc{width:70%;font-size:clamp(110px,36vw,160px);transition:transform .2s;box-shadow:0 0 0 2px var(--gold),0 0 0 9px var(--bg),0 0 0 10px #3a4a66,0 30px 50px -14px rgba(0,0,0,.7)}
 .scan:active .disc{transform:scale(.95)}
 @keyframes spin{to{transform:rotate(360deg)}}
-.search{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--gold);margin:30px 0 0}
-.search input{flex:1;font:16px Inter,sans-serif;min-height:50px;border:0;background:none;color:var(--ink);padding:0}
+.strip{background:var(--card);color:var(--cink);margin:0 -18px;padding:6px 18px 26px}
+.search{display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--cink)}
+.search input{flex:1;font:500 17px Inter,sans-serif;min-height:52px;border:0;background:none;color:var(--cink);padding:0}
+.search input::placeholder{color:var(--csoft)}
 .search input:focus{outline:none}
-.search button{background:none;color:var(--gold);padding:0 4px;min-height:44px;font-size:20px}
-.count{display:flex;justify-content:space-between;align-items:baseline;margin:34px 0 14px}
-.count b{font:500 48px "Cormorant Garamond",serif;color:var(--gold);margin-right:8px}
-.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:20px;padding-bottom:6px;margin:0 -20px;padding-inline:20px}
-.rail button{flex:none;width:132px;scroll-snap-align:start;background:none;color:var(--ink);padding:0;text-align:left;border-radius:0;min-height:auto}
-.rail svg{width:132px;height:132px;display:block;border-radius:16px;margin-bottom:8px;background:var(--card)}
-.rail span{font-size:14px;font-weight:500;line-height:1.3;display:block}
+.search button{background:var(--cink);color:var(--card);width:44px;height:44px;min-height:0;padding:0;font-size:18px}
+.count{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:end;margin:26px 0 0}
+.count b{font-size:84px;color:var(--fr)}
+.count span{color:var(--cink);padding-bottom:10px}
+.count em{display:block;font-style:normal;color:var(--csoft);margin-top:4px}
+.rail-h{display:flex;justify-content:space-between;align-items:baseline;margin:30px 0 12px;color:var(--gold)}
+.rail-h h2{font-size:34px;color:var(--ink);margin:0}
+.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:18px;padding:0 18px 8px;margin:0 -18px}
+.rail button{flex:none;width:150px;scroll-snap-align:start;background:var(--bg2);color:var(--ink);padding:10px;text-align:left;border-radius:18px;min-height:auto;box-shadow:inset 0 0 0 1px var(--line)}
+.rail svg{width:130px;height:130px;display:block;border-radius:12px;margin-bottom:10px;background:var(--card)}
+.rail span{font-size:13px;font-weight:600;line-height:1.3;display:block}
+.foot{margin-top:20px}.foot a{color:inherit}
 </style>
-<div class="intro">
-  <h1>Is it <em>really</em> Italian?</h1>
-  <p>If it's NOT ITALIAN, we'll tell you.</p>
+<div class="hero">
+  <span class="side mono">If it isn't, we tell you why</span>
+  <p class="k1 mono">Is it</p>
+  <h1 class="k2 ser">really</h1>
+  <p class="k3"><span class="fa">I</span><span class="ft">T</span><span class="fc">A</span><span class="fa">L</span><span class="ft">I</span><span class="fc">A</span><span class="fa">N</span><span class="q">?</span></p>
+  <p class="tag">If it's <b>NOT ITALIAN</b>, we'll tell you.</p>
 </div>
-<label class="scan" tabindex="0" for="cam" aria-label="Scan the label">
-  <div class="ring">
-    <svg class="txt" viewBox="0 0 300 300" aria-hidden="true"><defs><path id="circ" d="M150,150 m-138,0 a138,138 0 1,1 276,0 a138,138 0 1,1 -276,0"/></defs><text><textPath href="#circ">SCAN THE LABEL · SCAN THE LABEL · SCAN THE LABEL · SCAN THE LABEL ·</textPath></text></svg>
-    <div class="disc"><i></i><i></i><i></i><b>?</b></div>
-  </div>
-</label>
+<div class="stage">
+  <span class="big cond" aria-hidden="true">?</span>
+  <label class="scan" tabindex="0" for="cam" aria-label="Scan the label">
+    <div class="ring">
+      <svg class="txt" viewBox="0 0 300 300" aria-hidden="true"><defs><path id="circ" d="M150,150 m-138,0 a138,138 0 1,1 276,0 a138,138 0 1,1 -276,0"/></defs><text><textPath href="#circ">TAP · SCAN THE LABEL · TAP · SCAN THE LABEL · TAP · SCAN THE LABEL ·</textPath></text></svg>
+      <div class="disc"><i></i><i></i><i></i><b>?</b></div>
+    </div>
+  </label>
+</div>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
-<form class="search" id="searchForm">
-  <input id="q" placeholder="Or type a product name" autocomplete="off" aria-label="Product name">
-  <button type="submit" aria-label="Search">→</button>
-</form>
-<div class="count"><div><b id="nCount">0</b><span class="mono">NOT ITALIAN listed</span></div><span class="small">sample</span></div>
+<div class="strip">
+  <form class="search" id="searchForm">
+    <input id="q" placeholder="Or type a product name" autocomplete="off" aria-label="Product name">
+    <button type="submit" aria-label="Search">→</button>
+  </form>
+  <div class="count"><b class="cond" id="nCount">0000</b><span class="mono">NOT ITALIAN<br>on the list<em>sample list</em></span></div>
+</div>
+<div class="rail-h"><h2 class="ser"><i>Try one</i></h2><span class="mono">swipe →</span></div>
 <div class="rail" id="demoChips"></div>
-<p class="small" style="margin-top:14px">Sample products and brands are examples. <a href="/progetti/not-italian.html" style="color:inherit">About the project</a></p>
+<p class="small foot">Sample products and brands are examples. <a href="/progetti/not-italian.html">About the project</a></p>
 </section>
 
 <section id="loading" hidden>
 <style>
-.load{text-align:center;padding:24px 0}
-.load img{width:100%;max-height:280px;object-fit:cover;border-radius:22px;margin-bottom:28px}
+.load{padding:22px 0;text-align:center}
+.load img{width:100%;max-height:300px;object-fit:cover;border-radius:22px;margin-bottom:26px;box-shadow:0 20px 40px -18px rgba(0,0,0,.7)}
+.load h2{font-size:56px;margin:0}
 .dots{display:flex;gap:10px;justify-content:center;margin:18px 0}
-.dots i{width:12px;height:12px;border-radius:50%;animation:pulse 1.2s ease-in-out infinite}
+.dots i{width:14px;height:14px;border-radius:50%;animation:pulse 1.2s ease-in-out infinite}
 .dots i:nth-child(1){background:var(--fg)}.dots i:nth-child(2){background:var(--fw);animation-delay:.2s}.dots i:nth-child(3){background:var(--fr);animation-delay:.4s}
 @keyframes pulse{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
 </style>
 <div class="load">
   <img id="prev" alt="Label photo">
-  <h2 style="font-size:30px">Reading the label</h2>
+  <h2 class="cond">READING<br><span class="ser" style="font-style:italic;color:var(--gold);font-weight:600">the label</span></h2>
   <div class="dots"><i></i><i></i><i></i></div>
-  <p class="small" id="loadMsg">Recognising the product and looking for the stated origin.</p>
+  <p class="small mono" id="loadMsg">Recognising the product and looking for the stated origin.</p>
 </div>
 </section>
 
 <section id="choose" hidden>
 <style>
-.back{background:none;color:var(--soft);padding:0;min-height:44px;border-radius:0}
 .cands{display:grid;gap:10px;margin:18px 0}
 .cand{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--card);color:var(--cink);border-radius:18px;padding:12px;min-height:auto}
 .cand b{display:block;font-size:16px;font-weight:600}
 .cand span{font-size:13px;color:var(--csoft)}
 .cand svg,.cand img{width:64px;height:64px;flex:none;border-radius:12px;object-fit:cover}
 </style>
-<button class="back mono" data-go="home">← back</button>
-<h2 style="font-size:36px;margin-top:8px">Which one is yours?</h2>
-<p class="small" style="font-size:15px;margin-top:8px">More than one product matches. Pick the one in your hand.</p>
+<button class="back" data-go="home">← back</button>
+<h2 class="cond" style="font-size:64px;margin:8px 0 0">WHICH ONE<br><span class="ser" style="font-style:italic;color:var(--gold);font-weight:600">is yours?</span></h2>
+<p class="small" style="font-size:15px;margin-top:12px">More than one product matches. Pick the one in your hand.</p>
 <div class="cands" id="candList"></div>
-<button class="cand" id="noneBtn" style="background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--gold)"><div><b>None of these</b><span>Ask for a check with your photo</span></div></button>
+<button class="cand" id="noneBtn" style="background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--gold)"><div><b>None of these</b><span style="color:var(--soft)">Ask for a check with your photo</span></div></button>
 </section>
 
 <section id="result" hidden>
 <style>
-.verdict{text-align:center;padding:8px 0 22px}
-#resMark .markbox{width:min(78vw,300px);margin:0 auto;padding:0}
-#resMark .disc{width:min(56vw,210px);margin:0 auto;font-size:clamp(34px,10vw,46px)}
-#resMark .disc.big b{font-style:italic}
-.why{font:500 30px/1.1 "Cormorant Garamond",serif;margin-top:24px}
-.why.not{color:var(--ink)}
-.by{margin-top:10px;color:var(--gold)}
-.sheet{background:linear-gradient(165deg,#f6ecd2 0%,#efdfb8 60%,#e6d2a4 100%);box-shadow:0 20px 40px -20px rgba(0,0,0,.6);color:var(--cink);border-radius:24px;padding:20px;--soft:var(--csoft);--line:var(--cline);--ink:var(--cink);--bg:var(--card)}
+#result .poster{position:relative;margin:4px -18px 0;padding:26px 18px 30px;background:var(--card);color:var(--cink);overflow:hidden}
+#result[data-v=NOT] .poster{background:#f6efdf}
+#result[data-v=ASK] .poster{background:var(--bg2);color:var(--ink)}
+#result .poster .vno{position:absolute;right:12px;top:14px;color:var(--csoft)}
+#resMark .markbox{width:min(82vw,330px);margin:8px auto 0;padding:0;box-shadow:0 26px 40px -22px rgba(0,0,0,.55);transform:rotate(-3deg)}
+#resMark .disc{width:min(56vw,220px);margin:8px auto 0;font-size:clamp(38px,11vw,50px)}
+.why{font-family:Anton,Impact,sans-serif;font-size:clamp(34px,10.5vw,46px);line-height:1;text-transform:uppercase;margin-top:26px;letter-spacing:.005em}
+.why.not{color:var(--fr)}
+#result[data-v=ASK] .why{color:var(--ink)}
+.by{margin-top:10px;color:var(--csoft)}
+#result[data-v=ASK] .by{color:var(--gold)}
+.sheet{margin:0 -18px;background:var(--bg2);padding:20px 18px 26px}
 .prod{display:flex;gap:14px;align-items:center}
-#resPack{flex:none;width:88px}#resPack:empty{display:none}#resPack svg,#resPack img{width:88px;height:88px;display:block;border-radius:16px;object-fit:cover}
-.name{font:600 28px/1.05 "Cormorant Garamond",serif}
+#resPack{flex:none;width:92px}#resPack:empty{display:none}#resPack svg,#resPack img{width:92px;height:92px;display:block;border-radius:16px;object-fit:cover;background:var(--card)}
+.name{font:600 30px/1.02 "Cormorant Garamond",serif}
 .rows{margin:16px 0 0;display:grid}
-.row{display:grid;grid-template-columns:9em 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
-.row dt{color:var(--soft)}.row dd{margin:0}
-.proof{margin:16px 0 0}
-.proof q{display:block;font:italic 500 26px/1.2 "Cormorant Garamond",serif;margin-top:4px}
-.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.row{display:grid;grid-template-columns:8.5em 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.row dt{color:var(--soft);font:500 11px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding-top:3px}.row dd{margin:0}
+.proof{margin:18px 0 0;background:#f6efdf;color:var(--cink);border-radius:4px;padding:14px 16px;font-family:"Courier New",Courier,monospace;transform:rotate(-1deg);box-shadow:0 14px 24px -16px rgba(0,0,0,.6)}
+.proof small{display:block;font:500 10px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--csoft)}
+.proof q{display:block;font-weight:700;font-size:20px;margin-top:6px;quotes:"“" "”"}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
 .acts button{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
-.acts .pri{background:#0f1b30;color:var(--gold);grid-column:1/-1;box-shadow:none}
+.acts .pri{background:linear-gradient(180deg,#d9b664,#b88f3c);color:#0f1b30;grid-column:1/-1;box-shadow:none}
 .shotimg{display:none}
 </style>
-<button class="back mono" data-go="home">← new check</button>
+<button class="back" data-go="home">← new check</button>
 <img class="shotimg" id="resImg" alt="" hidden>
-<div class="verdict">
+<div class="poster">
+  <span class="vno mono">verdict</span>
   <div id="resMark"></div>
   <div class="why" id="resWhy"></div>
   <div class="by mono" id="resBy"></div>
@@ -155,7 +186,7 @@ header .markbox{width:66px;padding:0}
 <div class="sheet">
   <div class="prod"><div id="resPack"></div><div><div class="name" id="resName"></div><div class="small" id="resBrand" style="font-size:15px;margin-top:4px"></div></div></div>
   <dl class="rows" id="resRows"></dl>
-  <div class="proof" id="resProof" hidden><span class="mono" style="color:var(--soft)">proof from the label</span><q id="resQ"></q></div>
+  <div class="proof" id="resProof" hidden><small>Proof from the label</small><q id="resQ"></q></div>
   <div class="acts" id="resActs"></div>
   <p class="small" id="resNote" style="margin:14px 0 0"></p>
 </div>
@@ -163,22 +194,23 @@ header .markbox{width:66px;padding:0}
 
 <section id="ask" hidden>
 <style>
-.askhead{display:flex;align-items:center;gap:16px;margin:8px 0 14px}
-.askhead .disc{width:72px;font-size:28px}
-.askform input[type=email]{width:100%;font:16px Inter,sans-serif;min-height:52px;border:0;border-bottom:1px solid var(--gold);background:none;color:var(--ink);padding:0}
-.askform input[type=email]:focus{outline:none;border-bottom-width:2px}
+.askhead{display:flex;align-items:center;gap:16px;margin:8px 0 16px}
+.askhead .disc{width:78px;font-size:30px;flex:none}
+.askform p{margin:0 0 18px}
+.askform input[type=email],.askform input[type=text]{width:100%;font:16px Inter,sans-serif;min-height:52px;border:0;border-bottom:1px solid var(--gold);background:none;color:var(--ink);padding:0;margin-bottom:8px}
+.askform input:focus{outline:none;border-bottom-width:2px}
 .chk{display:flex;gap:12px;align-items:flex-start;margin:18px 0 0;font-size:15px;cursor:pointer}
 .chk input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--gold)}
-.send{width:100%;background:linear-gradient(180deg,#d9b664,#b88f3c);color:#0f1b30;margin-top:26px;font-size:16px;font-weight:600}
+.send{width:100%;background:linear-gradient(180deg,#d9b664,#b88f3c);color:#0f1b30;margin-top:26px;font-size:16px}
 .done{text-align:center;padding:30px 0}
-.done .disc{width:150px;margin:0 auto;font-size:38px}
+.done .disc{width:160px;margin:0 auto;font-size:40px}
 </style>
-<button class="back mono" data-go="home">← back</button>
+<button class="back" data-go="home">← back</button>
 <form class="askform" id="askForm">
-  <div class="askhead"><div class="disc ask"><b>ask</b></div><h2 style="font-size:34px">Ask about it</h2></div>
-  <p style="margin:0 0 18px">It isn't on the list yet. We send it to the consortia for its category and email you as soon as there's an answer.</p>
+  <div class="askhead"><div class="disc ask"><b>ask</b></div><h2 class="cond" style="font-size:56px;margin:0">ASK<br><span class="ser" style="font-style:italic;color:var(--gold);font-weight:600;font-size:40px">about it</span></h2></div>
+  <p>It isn't on the list yet. We send it to the consortia for its category and email you as soon as there's an answer.</p>
   <div class="mono" id="askWhat" style="color:var(--soft);margin-bottom:16px"></div>
-  <input id="askProd" type="text" placeholder="Product (name and brand)" autocomplete="off" style="width:100%;font:16px Inter,sans-serif;min-height:52px;border:0;border-bottom:1px solid var(--gold);background:none;color:var(--ink);padding:0;margin-bottom:10px">
+  <input id="askProd" type="text" placeholder="Product (name and brand)" autocomplete="off">
   <input id="askEmail" type="email" required placeholder="Your email" autocomplete="email">
   <label class="chk"><input type="checkbox" id="cShare">You may give my email to the protection consortia for this category, so they can answer me directly.</label>
   <label class="chk"><input type="checkbox" id="cNews">Keep me posted on everything else too: new NOT ITALIAN products and initiatives.</label>
@@ -187,8 +219,7 @@ header .markbox{width:66px;padding:0}
 </form>
 <div class="done" id="askDone" hidden>
   <div class="disc ask"><b>asked</b></div>
-  <h2 style="font-size:30px;margin-top:24px">We'll write to you</h2>
-  <p class="small" style="font-size:15px">as soon as there's an answer.</p>
+  <h2 class="cond" style="font-size:52px;margin:24px 0 0">WE'LL WRITE<br><span class="ser" style="font-style:italic;color:var(--gold);font-weight:600">to you</span></h2>
   <p class="small" id="askDoneNote"></p>
   <button class="send" data-go="home">New check</button>
 </div>
@@ -201,12 +232,13 @@ header .markbox{width:66px;padding:0}
 .li .disc{width:40px;flex:none}
 .li svg{width:56px;height:56px;flex:none;border-radius:12px;background:var(--card)}
 .li b{display:block;font-weight:600}.li span{font-size:13px;color:var(--soft)}
-.lede{font:500 26px/1.15 "Cormorant Garamond",serif}
-.mini{display:flex;align-items:center;gap:14px;cursor:pointer;margin-top:18px;font-weight:500}
-.mini .disc{width:72px;font-size:36px}
+.lede{font:600 28px/1.1 "Cormorant Garamond",serif}
+.mini{display:flex;align-items:center;gap:14px;cursor:pointer;margin-top:18px;font-weight:600}
+.mini .disc{width:78px;font-size:40px}
+#listTitle{font-size:48px;margin:8px 0 16px;line-height:.95}
 </style>
-<button class="back mono" data-go="home">← back</button>
-<h2 style="font-size:32px;margin:8px 0 16px" id="listTitle">Results</h2>
+<button class="back" data-go="home">← back</button>
+<h2 class="cond" id="listTitle">RESULTS</h2>
 <div id="listItems"></div>
 </section>
 
@@ -247,7 +279,7 @@ let photoURL=null,current=null,sample=null,db=null;
 
 function show(v){views.forEach(x=>$(x).hidden=x!==v);scrollTo(0,0)}
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){show(g.dataset.go);if(g.dataset.go==="home")resetAsk()}});
-$("nCount").textContent=REG.filter(r=>r.verdetto==="NOT").length;
+$("nCount").textContent=String(REG.filter(r=>r.verdetto==="NOT").length).padStart(4,"0");
 const packOf=d=>d.c?.pack||(d.reg&&REG.find(r=>r.id===d.reg).pack)||["shaker","#2b3a55","PARMESAN"];
 $("demoChips").innerHTML=DEMO.map((d,i)=>`<button data-demo="${i}">${PACK(...packOf(d))}<span>${esc(d.t)}</span></button>`).join("");
 $("demoChips").addEventListener("click",e=>{const b=e.target.closest("[data-demo]");if(!b)return;const d=DEMO[b.dataset.demo];photoURL=null;
@@ -273,6 +305,7 @@ function decide(c){
 }
 
 function renderResult(v,o){
+ $("result").dataset.v=v;
  $("resMark").innerHTML=v==="NOT"?NM:v==="YES"?FLAG("italian"):`<div class="disc ask"><b>ask</b></div>`;
  $("resWhy").className="why"+(v==="NOT"?" not":"");
  $("resWhy").textContent=o.why;$("resBy").textContent=o.by;
@@ -337,7 +370,7 @@ $("askForm").addEventListener("submit",async e=>{
  $("askForm").hidden=true;$("askDone").hidden=false;
 });
 }
+{const d=new Date();const el=document.getElementById("today");if(el)el.textContent=d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});}
 </script>
-
 </body>
 </html>
