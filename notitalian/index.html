@@ -49,18 +49,20 @@ button:focus-visible,input:focus-visible,label:focus-visible{outline:2px solid v
 
 <section id="home">
 <style>
-.hero{position:relative;padding:22px 0 0}
+.hero{position:relative;padding:18px 0 0}
 .hero .side{position:absolute;right:-2px;top:26px;writing-mode:vertical-rl;color:var(--gold)}
 .k1{font-size:22px;color:var(--soft);margin:0}
 .k2{font-size:clamp(92px,30vw,128px);color:var(--gold);font-style:italic;line-height:.82;margin:2px 0 0 -4px;font-weight:600}
-.k3{font-size:clamp(60px,19.5vw,84px);line-height:.95;margin:10px 0 0;letter-spacing:-.01em;white-space:nowrap}
+.k3{font-size:clamp(56px,18vw,78px);line-height:.95;margin:10px 0 0;letter-spacing:-.01em;white-space:nowrap}
 .k3 .q{color:var(--fr);font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:600}
-.tag{margin:18px 0 0;color:var(--gold)}
+.tag{margin:12px 0 0;color:var(--gold)}
 .k2{margin:6px 0 4px -4px!important}
 .sw{position:relative;display:inline-block}.sw::after{content:"";position:absolute;left:-2%;right:-2%;top:54%;height:.07em;background:var(--fr);transform:rotate(-4deg);border-radius:2px}
-.k3:first-of-type{margin-top:0}
+.l1{font-size:30px;color:var(--soft);margin:0;display:flex;align-items:baseline;gap:10px;line-height:1}.l1 .ser{font-style:italic;color:var(--gold);font-size:42px;font-weight:600}
+.nt{display:flex;gap:6px;margin:12px 0 2px}.nt span{width:84px;height:92px;display:grid;place-items:center;font-size:74px;border-radius:12px;color:#111;line-height:1}.nt .n{background:#E45825}.nt .o{background:#EBEBEB}.nt .t{background:#00A98C}
+.hero .k3.struck{margin-top:6px}
 .tag b{font-weight:600;color:var(--gold)}
-.stage{position:relative;margin:26px -18px 0;height:min(96vw,420px);overflow:hidden}
+.stage{position:relative;margin:0 -18px 0;height:min(92vw,400px);overflow:hidden}
 .stage::before{content:"";position:absolute;left:0;right:0;bottom:0;height:58%;background:var(--card);clip-path:polygon(0 38%,100% 0,100% 100%,0 100%)}
 .stage .big{position:absolute;right:14px;bottom:10px;font-size:clamp(120px,40vw,176px);color:#e3d2a6;line-height:.8;pointer-events:none}
 .scan{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);cursor:pointer;display:grid;place-items:center}
@@ -90,8 +92,8 @@ button:focus-visible,input:focus-visible,label:focus-visible{outline:2px solid v
 </style>
 <div class="hero">
   <span class="side mono">If it isn't, we tell you why</span>
-  <p class="k3"><span class="fa">I</span><span class="ft">T</span><span class="fc">A</span><span class="fa">L</span><span class="ft">I</span><span class="fc">A</span><span class="fa">N</span></p>
-  <h1 class="k2 ser">or not</h1>
+  <p class="l1"><span><span class="fa">I</span><span class="ft">T</span><span class="fc">A</span><span class="fa">L</span><span class="ft">I</span><span class="fc">A</span><span class="fa">N</span></span> <span class="ser">or</span></p>
+  <div class="nt" aria-hidden="true"><span class="n fa">N</span><span class="o ft">O</span><span class="t fc">T</span></div>
   <p class="k3 struck"><span class="sw"><span class="fa">I</span><span class="ft">T</span><span class="fc">A</span><span class="fa">L</span><span class="ft">I</span><span class="fc">A</span><span class="fa">N</span></span><span class="q">?</span></p>
   <p class="tag mono">— that is the question.</p>
 </div>
