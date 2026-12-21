@@ -286,7 +286,6 @@ button:focus-visible,input:focus-visible,label:focus-visible{outline:2px solid v
 // Sample list: in production it comes from the shared register of signatories.
 let REG=[
  {id:"r1",pack:["shaker","#2b3a55","PARMESAN"],verdetto:"NOT",nome:"Grated Parmesan",marca:"Sample brand A",formato:"227 g",motivo:"Fake PDO",dettaglio:"made in the United States",imita:"Parmigiano Reggiano PDO",prova:"Made in Wisconsin, USA",firma:"Protection consortium (sample)",data:"12/2026",keys:["parmesan","parmigiano"]},
- {id:"r2",pack:["box","#2b3a55","SPAGHETTI"],verdetto:"NOT",nome:"Spaghetti n.5",marca:"Sample brand B",formato:"500 g",motivo:"Foreign main ingredient",dettaglio:"durum wheat from Canada",imita:"",prova:"Paese di coltivazione del grano: Canada",firma:"Trade association (sample)",data:"12/2026",keys:["spaghetti","pasta"]},
  {id:"r3",pack:["jar","#b4292f","BOLOGNESE"],verdetto:"NOT",nome:"Bolognese sauce",marca:"Sample brand C",formato:"400 g",motivo:"Made outside Italy",dettaglio:"made in Germany",imita:"Ragù alla bolognese",prova:"Hergestellt in Deutschland",firma:"Trade association (sample)",data:"11/2026",keys:["bolognese","ragu","ragù"]},
  {id:"r4",pack:["can","#c9a227","PROSECCO"],verdetto:"NOT",nome:"Sparkling Prosecco in a can",marca:"Sample brand D",formato:"200 ml",motivo:"Fake DOC",dettaglio:"made in Brazil",imita:"Prosecco DOC",prova:"Produzido no Brasil",firma:"Protection consortium (sample)",data:"10/2026",keys:["prosecco"]},
  {id:"r5",pack:["wedge","#00a98c","24 MESI"],verdetto:"YES",nome:"Parmigiano Reggiano 24 months",marca:"Sample dairy",formato:"300 g",motivo:"PDO verified",dettaglio:"made in the area of origin",imita:"",prova:"Consortium seal",firma:"Parmigiano Reggiano Consortium (sample)",data:"12/2026",keys:["parmigiano reggiano"]}
@@ -340,9 +339,9 @@ function decide(c){
  const out=c.paese_produzione&&!isIt(c.paese_produzione)&&!mixed(c.paese_produzione);
  if(c.nome_protetto&&out){renderResult("NOT",{why:"Fake PDO: made in "+c.paese_produzione,by:AUTO,c,imita:c.nome_protetto,prova:c.riga_prova,note:SIGN});return}
  if(out){renderResult("NOT",{why:"Made outside Italy: "+c.paese_produzione,by:AUTO,c,imita:c.nome_protetto,prova:c.riga_prova,note:SIGN});return}
- const o=c.origine_ingrediente;
- if(o&&!isIt(o)&&!mixed(o)){renderResult("NOT",{why:"Foreign main ingredient: "+(c.ingrediente_principale||"ingredient")+" from "+o,by:AUTO,c,imita:c.nome_protetto,prova:c.riga_prova,note:SIGN});return}
- renderResult("ASK",{why:o&&mixed(o)?"The label says “"+o+"”. That's not enough for a verdict.":"The label doesn't say enough for a verdict.",by:"Ask: we'll send it to the consortia for its category",c,imita:c.nome_protetto,prova:"",note:""});
+ const o=c.origine_ingrediente,info=o&&!isIt(o)?"Main ingredient: "+(c.ingrediente_principale?c.ingrediente_principale+" from ":"")+o+". Shown for information: under Made in Italy rules, origin is where the product is made.":"";
+ if(isIt(c.paese_produzione))renderResult("ASK",{why:"The label says it's made in Italy. Nothing to flag.",by:"Not on the NOT ITALIAN list",c,imita:"",prova:c.riga_prova,note:info});
+ else renderResult("ASK",{why:"The label doesn't say where it's made.",by:"Ask: we'll send it to the consortia for its category",c,imita:c.nome_protetto,prova:"",note:info});
 }
 
 function renderResult(v,o){
