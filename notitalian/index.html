@@ -245,6 +245,7 @@ button:focus-visible,input:focus-visible,label:focus-visible{outline:2px solid v
   <input id="askEmail" type="email" required placeholder="Your email" autocomplete="email">
   <label class="chk"><input type="checkbox" id="cShare">You may give my email to the protection consortia for this category, so they can answer me directly.</label>
   <label class="chk"><input type="checkbox" id="cNews">Keep me posted on everything else too: new NOT ITALIAN products and initiatives.</label>
+  <label class="chk"><input type="checkbox" id="cGeo">Add where I found it: my approximate location (about 10 km), to know where this version is sold.</label>
   <button class="send" type="submit" id="askSend">Ask</button>
   <p class="small" style="margin-top:12px">You'll get the answer on this product either way. Both boxes are optional.</p>
 </form>
@@ -441,9 +442,11 @@ $("askForm").addEventListener("submit",async e=>{
  const em=$("askEmail").value.trim(),pr=$("askProd").value.trim()||"(not specified)";
  const msg="Product: "+pr+"\nRequest: "+($("askWhat").textContent||"Ask")+"\nEmail: "+em+"\nShare email with consortia: "+($("cShare").checked?"yes":"no")+"\nNewsletter: "+($("cNews").checked?"yes":"no")+"\nPage: mng-crea.com/notitalian";
  let ok=false;
+ let lat=null,lng=null;
+ if($("cGeo").checked&&navigator.geolocation){try{const pos=await new Promise((ok,ko)=>navigator.geolocation.getCurrentPosition(ok,ko,{enableHighAccuracy:false,timeout:8000,maximumAge:600000}));lat=Math.round(pos.coords.latitude*10)/10;lng=Math.round(pos.coords.longitude*10)/10}catch{}}
  let foto=null;
  if(lastImg&&photoURL){try{const path="richieste/"+crypto.randomUUID()+".jpg";const u=await fetch("https://pxtkesigejaxiarfjhgu.supabase.co/storage/v1/object/notitalian-foto/"+path,{method:"POST",headers:{apikey:SBK,Authorization:"Bearer "+ANON,"Content-Type":"image/jpeg"},body:lastImg});if(u.ok)foto=path}catch{}}
- try{await rpc("notitalian_chiedi",{p_prodotto:pr,p_marca:"",p_testo:$("askWhat").textContent||"",p_email:em,p_condivisione:$("cShare").checked,p_avvisi:$("cNews").checked,p_foto:foto});ok=true}catch{}
+ try{await rpc("notitalian_chiedi",{p_prodotto:pr,p_marca:"",p_testo:$("askWhat").textContent||"",p_email:em,p_condivisione:$("cShare").checked,p_avvisi:$("cNews").checked,p_foto:foto,p_lat:lat,p_lng:lng});ok=true}catch{}
  try{const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({access_key:"e98969e0-f223-4a4a-bba5-3b29bc405c90",subject:"NOT ITALIAN — ASK: "+pr,from_name:"NOT ITALIAN demo",email:em,message:msg})});ok=(await r.json()).success||ok}catch{}
  btn.disabled=false;btn.textContent="Ask";
  if(!ok){$("askWhat").textContent="Something went wrong. Please try again.";return}
