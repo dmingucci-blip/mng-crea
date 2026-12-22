@@ -371,14 +371,14 @@ function renderResult(v,o){
  $("resWhy").className="why"+(v==="NOT"?" not":"");
  $("resWhy").textContent=o.why;$("resBy").textContent=o.by;
  const c=o.c;$("resName").textContent=c.nome||"Product";$("resBrand").textContent=c.marca||"";
- const rows=[["Size",c.formato],["Made in",c.luogo_produzione||c.paese_produzione],["Main ingredient",c.ingrediente_principale&&(c.ingrediente_principale+(c.origine_ingrediente?" ("+c.origine_ingrediente+")":""))],["Inspired by",!o.orig&&o.imita&&(o.imita+" · the original is Italian")]].filter(r=>r[1]);
+ const rows=[["Size",c.formato],["Made in",c.luogo_produzione||c.paese_produzione],["Plant",c.stabilimento],["Barcode",c.barcode],["Main ingredient",c.ingrediente_principale&&(c.ingrediente_principale+(c.origine_ingrediente?" ("+c.origine_ingrediente+")":""))],["Inspired by",!o.orig&&o.imita&&(o.imita+" · the original is Italian")]].filter(r=>r[1]);
  $("resRows").innerHTML=rows.map(r=>`<div class="row"><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join("");
  $("resProof").hidden=!o.prova;$("resQ").textContent=o.prova||"";
  const og=o.orig,ROLE={consorzio:"Consortium",certificatore:"Certification",produttori:"Producers",disciplinare:"Rules",ricetta:"Recipe"};
  $("resOrig").hidden=!og;
  if(og)$("resOrig").innerHTML=`<small>Inspired by · the original</small><h3>${esc(og.nome)}${og.tipo?`<span>${esc(og.tipo)}</span>`:""}</h3>${og.descrizione?`<p>${esc(og.descrizione)}</p>`:""}`+(og.link||[]).filter(l=>/^https:\/\//.test(l.url||"")).map(l=>`<a href="${esc(encodeURI(l.url))}" target="_blank" rel="noopener">${esc(l.nome)}<i>${esc(ROLE[l.ruolo]||l.ruolo||"")} ↗</i></a>`).join("");
  $("resImg").hidden=true;$("resPack").innerHTML=c.pack?PACK(...c.pack):"";if(o.foto&&!photoURL){const im=new Image();im.alt=c.nome||"Product";im.src=o.foto;$("resPack").replaceChildren(im)}if(photoURL){const im=new Image();im.alt="Your photo";im.src=photoURL;$("resPack").replaceChildren(im)}
- current={...(current||{}),_v:v,_vid:o.vid||null,_nome:[c.nome,c.marca].filter(Boolean).join(" · ")};
+ current={...(current||{}),_v:v,_vid:o.vid||null,_nome:[c.nome,c.marca].filter(Boolean).join(" · "),stabilimento:c.stabilimento||"",barcode:c.barcode||""};
  $("resActs").innerHTML=v==="ASK"?`<button class="pri" data-act="ask">Ask for a check</button>`:`<button data-act="share">Share</button>`+(o.vid?`<button data-act="contest">Producer? Contest</button>`:`<button data-act="ask">Label changed?</button>`);
  $("resNote").textContent=o.note;
  show("result");
@@ -446,7 +446,7 @@ $("askForm").addEventListener("submit",async e=>{
  if($("cGeo").checked&&navigator.geolocation){try{const pos=await new Promise((ok,ko)=>navigator.geolocation.getCurrentPosition(ok,ko,{enableHighAccuracy:false,timeout:8000,maximumAge:600000}));lat=Math.round(pos.coords.latitude*10)/10;lng=Math.round(pos.coords.longitude*10)/10}catch{}}
  let foto=null;
  if(lastImg&&photoURL){try{const path="richieste/"+crypto.randomUUID()+".jpg";const u=await fetch("https://pxtkesigejaxiarfjhgu.supabase.co/storage/v1/object/notitalian-foto/"+path,{method:"POST",headers:{apikey:SBK,Authorization:"Bearer "+ANON,"Content-Type":"image/jpeg"},body:lastImg});if(u.ok)foto=path}catch{}}
- try{await rpc("notitalian_chiedi",{p_prodotto:pr,p_marca:"",p_testo:$("askWhat").textContent||"",p_email:em,p_condivisione:$("cShare").checked,p_avvisi:$("cNews").checked,p_foto:foto,p_lat:lat,p_lng:lng});ok=true}catch{}
+ try{await rpc("notitalian_chiedi",{p_prodotto:pr,p_marca:"",p_testo:[$("askWhat").textContent,current?.stabilimento&&("Plant: "+current.stabilimento),current?.barcode&&("Barcode: "+current.barcode)].filter(Boolean).join(" · "),p_email:em,p_condivisione:$("cShare").checked,p_avvisi:$("cNews").checked,p_foto:foto,p_lat:lat,p_lng:lng});ok=true}catch{}
  try{const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({access_key:"e98969e0-f223-4a4a-bba5-3b29bc405c90",subject:"NOT ITALIAN — ASK: "+pr,from_name:"NOT ITALIAN demo",email:em,message:msg})});ok=(await r.json()).success||ok}catch{}
  btn.disabled=false;btn.textContent="Ask";
  if(!ok){$("askWhat").textContent="Something went wrong. Please try again.";return}
